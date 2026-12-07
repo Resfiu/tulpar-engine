@@ -84,7 +84,7 @@ make native
 make avxvnni   # Intel Alder Lake / Raptor Lake+ (AVX-VNNI + BMI2 PEXT)
 make bmi2      # Intel Haswell+ / AMD Zen 3+ (AVX2 + BMI2 PEXT)
 make avx2      # Modern x86-64 without PEXT (recommended for AMD Zen 1 / Zen+ / Zen 2)
-make popcnt    # Older x86-64 CPUs (SSE4.2 + POPCNT)
+make popcnt    # Older x86-64 CPUs (SSE4.2 + POPCNT; no SIMD NNUE, ~6x slower than avx2)
 
 # Verify bit-exact bench signature (expected: 654307 nodes):
 ./tulpar bench
