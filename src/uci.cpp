@@ -47,6 +47,22 @@ static std::string uci_trim(std::string s) {
 }
 
 static void uci_parse_and_run_datagen(const std::vector<std::string> &args) {
+    auto print_usage = []() {
+        std::printf("Usage: tulpar datagen output=<file.t8bin> [games=100] [threads=1] [nodes=5000] [depth=0] [open_plies=8] [seed=...] [max_positions=0] [eval=<path.nnue>]\n");
+        std::fflush(stdout);
+    };
+    if (args.empty()) {
+        print_usage();
+        return;
+    }
+    for (const std::string &a : args) {
+        std::string al = uci_lower(a);
+        if (al == "--help" || al == "-h" || al == "help") {
+            print_usage();
+            return;
+        }
+    }
+
     std::string out_file = "tulpar_datagen.t8bin";
     int games = 100;
     int threads = NUM_THREADS;

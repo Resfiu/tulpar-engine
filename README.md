@@ -7,7 +7,7 @@
 - **Protocol:** UCI (Universal Chess Interface)
 - **Distribution:** Single standalone executable with zero-copy embedded NNUE weights (no external `.nnue` file required at runtime)
 - **Bench Signature (`bench` / depth 10):** `654307` nodes (bit-exact identical across `avxvnni`, `bmi2`, `avx2`, and `popcnt` builds)
-- **Downloads / Releases:** [v1.0 Releases](https://github.com/Resfiu/tulpar-engine/releases/tag/v1.0) ([Source Repository](https://github.com/Resfiu/tulpar-engine))
+- **Downloads / Releases:** [Latest Release (v1.0)](https://github.com/Resfiu/tulpar-engine/releases/latest) ([Source Repository](https://github.com/Resfiu/tulpar-engine))
 
 ---
 
@@ -49,7 +49,7 @@ Calibrated locally on the `Tulpar 1.0` (`avxvnni`, embedded Gen-3 NNUE) binary w
 ### Embedded Gen-3 (`TULP3`) NNUE
 - **Architecture:** `32 × 768 → 2048` (per-perspective symmetric king buckets, `QA=255` int16 accumulator with per-bucket **Finny Tables**) → pairwise clipped-ReLU (`1024` + `1024` → `2048` uint8) → **NNZ-permuted** sparse 4-byte chunk extraction → `8` output buckets × `[L2=16 → L3=32 → 1]` + PSQT skip connection + WDL/Volatility head.
 - **Zero-Copy Embedded Weights:** Linked into `.rdata`/`.rodata` via `.incbin` with 64-byte alignment so feature transformer weights are read directly without heap duplication (`< 20 MB` startup RAM before `isready`).
-- **Training:** Self-contained PyTorch trainer included in [`trainer/train_tulpar_gen3.py`](trainer/train_tulpar_gen3.py) along with the built-in `./tulpar datagen` self-play generator. Trained from scratch in PyTorch on ~8.6 billion clean deep positions (`test80` BT4 distribution) with exact integer-quantization parity verified.
+- **Training:** Self-contained PyTorch trainer included in [`trainer/train_tulpar_gen3.py`](trainer/train_tulpar_gen3.py) along with the built-in `./tulpar datagen output=selfplay.t8bin games=100 threads=4 nodes=5000` self-play generator (`./tulpar datagen --help` prints usage). Trained from scratch in PyTorch on ~8.6 billion clean deep positions (`test80` BT4 distribution) with exact integer-quantization parity verified.
 - **SIMD Acceleration:** Hardware `vpdpbusd` on **AVX-VNNI**, **AVX2** (`maddubs`), and bit-exact portable **POPCNT/scalar** fallback.
 
 ---
@@ -100,7 +100,7 @@ make native EMBED=0
 ## Prebuilt Releases & Network Hosting
 
 - **No Git LFS bloat:** `tulpar_gen3_best.nnue` (`97.01 MiB`, SHA-256 `9a2c914d0aaea967999fea2d9aedc8ba5a4af984cca069307dbeb20e985f324e`) is excluded from Git history and hosted as a release asset ([`net-tulp3`](https://github.com/Resfiu/tulpar-engine/releases/tag/net-tulp3)). Both `Makefile` (`make net`) and [`.github/workflows/release.yml`](.github/workflows/release.yml) automatically verify local weights or fetch and SHA-256-verify them via [`scripts/fetch_net.py`](scripts/fetch_net.py).
-- **Automated Release Matrix:** Builds Windows & Linux x86-64 standalone binaries (`avxvnni`, `bmi2`, `avx2`, `popcnt`) with `SHA256SUMS.txt`.
+- **Automated Release Matrix:** [Latest Release (v1.0)](https://github.com/Resfiu/tulpar-engine/releases/latest) provides Windows & Linux x86-64 standalone binaries (`avxvnni`, `bmi2`, `avx2`, `popcnt`) with `SHA256SUMS.txt`.
 
 ---
 
