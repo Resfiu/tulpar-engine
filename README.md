@@ -7,6 +7,7 @@
 - **Protocol:** UCI (Universal Chess Interface)
 - **Distribution:** Single standalone executable with zero-copy embedded NNUE weights (no external `.nnue` file required at runtime)
 - **Bench Signature (`bench` / depth 10):** `654307` nodes (bit-exact identical across `avxvnni`, `bmi2`, `avx2`, and `popcnt` builds)
+- **Downloads / Releases:** [v1.0 Releases](https://github.com/Resfiu/tulpar-engine/releases/tag/v1.0) ([Source Repository](https://github.com/Resfiu/tulpar-engine))
 
 ---
 
@@ -98,7 +99,7 @@ make native EMBED=0
 
 ## Prebuilt Releases & Network Hosting
 
-- **No Git LFS bloat:** `tulpar_gen3_best.nnue` (`97.01 MiB`, SHA-256 `9a2c914d0aaea967999fea2d9aedc8ba5a4af984cca069307dbeb20e985f324e`) is excluded from Git history and hosted as a release asset (`nnue-v1.0`). Both `Makefile` (`make net`) and [`.github/workflows/release.yml`](.github/workflows/release.yml) automatically verify local weights or fetch and SHA-256-verify them via [`scripts/fetch_net.py`](scripts/fetch_net.py).
+- **No Git LFS bloat:** `tulpar_gen3_best.nnue` (`97.01 MiB`, SHA-256 `9a2c914d0aaea967999fea2d9aedc8ba5a4af984cca069307dbeb20e985f324e`) is excluded from Git history and hosted as a release asset ([`net-tulp3`](https://github.com/Resfiu/tulpar-engine/releases/tag/net-tulp3)). Both `Makefile` (`make net`) and [`.github/workflows/release.yml`](.github/workflows/release.yml) automatically verify local weights or fetch and SHA-256-verify them via [`scripts/fetch_net.py`](scripts/fetch_net.py).
 - **Automated Release Matrix:** Builds Windows & Linux x86-64 standalone binaries (`avxvnni`, `bmi2`, `avx2`, `popcnt`) with `SHA256SUMS.txt`.
 
 ---

@@ -16,7 +16,7 @@ from pathlib import Path
 
 DEFAULT_FILE = "tulpar_gen3_best.nnue"
 DEFAULT_SHA256 = "9a2c914d0aaea967999fea2d9aedc8ba5a4af984cca069307dbeb20e985f324e"
-DEFAULT_URL = "https://github.com/serefgul/tulpar/releases/download/nnue-v1.0/tulpar_gen3_best.nnue"
+DEFAULT_URL = "https://github.com/Resfiu/tulpar-engine/releases/download/net-tulp3/tulpar_gen3_best.nnue"
 
 
 def sha256_file(path: Path) -> str:

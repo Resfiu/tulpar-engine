@@ -9,8 +9,8 @@ CXX         ?= g++
 PYTHON      ?= python3
 EVALFILE    ?= tulpar_gen3_best.nnue
 NNUE_SHA256 ?= 9a2c914d0aaea967999fea2d9aedc8ba5a4af984cca069307dbeb20e985f324e
-GITHUB_REPO ?= serefgul/tulpar
-NNUE_URL    ?= https://github.com/$(GITHUB_REPO)/releases/download/nnue-v1.0/$(EVALFILE)
+GITHUB_REPO ?= Resfiu/tulpar-engine
+NNUE_URL    ?= https://github.com/$(GITHUB_REPO)/releases/download/net-tulp3/$(EVALFILE)
 EMBED       ?= 1
 EXE         ?= tulpar
 

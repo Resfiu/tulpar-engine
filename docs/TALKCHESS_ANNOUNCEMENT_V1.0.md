@@ -47,7 +47,8 @@ Tested locally on the release `Tulpar 1.0` (`avxvnni`, embedded NNUE) binary wit
 - **Lc0** community (`test80` dataset), **Ronald Friederich** (PeSTO tables), **CPW / Stockfish / Obsidian** communities, **Disservin** (`fastchess`), and **Miguel A. Ballicora** (`Ordo`).
 
 ### Downloads & Source
-- **GitHub / Releases (Windows & Linux x86-64: `avxvnni`, `bmi2`, `avx2`, `popcnt`):** `<INSERT_GITHUB_RELEASE_URL>`
+- **GitHub Releases (Windows & Linux x86-64: `avxvnni`, `bmi2`, `avx2`, `popcnt`):** https://github.com/Resfiu/tulpar-engine/releases/tag/v1.0
+- **Source Code:** https://github.com/Resfiu/tulpar-engine
 
 Feedback, bug reports, and testing on rating lists (CCRL, CEGT, SPCC, etc.) are very welcome!
 
