@@ -1,0 +1,42 @@
+# Build artifacts & release binaries
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.dylib
+*.pdb
+*.lib
+*.a
+tulpar
+tulpar-*
+build/
+dist/
+release/
+
+# Embedded NNUE weights (fetched automatically by Makefile / CI via SHA-256)
+*.nnue
+*.nnue.part
+
+# Training datasets, logs & checkpoints
+*.t8bin
+*.t8bin.zst
+*.bin
+*.binpack
+*.pgn
+*.epd
+*.pt
+*.log
+*.jsonl
+*.csv
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Editors & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

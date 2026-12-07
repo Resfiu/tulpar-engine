@@ -1,0 +1,201 @@
+name: Release Tulpar
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag label (e.g. v1.0)'
+        required: false
+        default: 'v1.0'
+      nnue_url:
+        description: 'Optional override URL for tulpar_gen3_best.nnue'
+        required: false
+        default: ''
+      publish_release:
+        description: 'Create/update GitHub Release with build artifacts'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  EVALFILE: tulpar_gen3_best.nnue
+  NNUE_SHA256: 9a2c914d0aaea967999fea2d9aedc8ba5a4af984cca069307dbeb20e985f324e
+  BENCH_NODES: "654307"
+
+jobs:
+  build:
+    name: Build ${{ matrix.os_label }} (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            os_label: linux
+            arch: avxvnni
+            target: avxvnni
+            can_run_bench: false
+          - runner: ubuntu-24.04
+            os_label: linux
+            arch: bmi2
+            target: bmi2
+            can_run_bench: true
+          - runner: ubuntu-24.04
+            os_label: linux
+            arch: avx2
+            target: avx2
+            can_run_bench: true
+          - runner: ubuntu-24.04
+            os_label: linux
+            arch: popcnt
+            target: popcnt
+            can_run_bench: true
+          - runner: windows-2022
+            os_label: windows
+            arch: avxvnni
+            target: avxvnni
+            can_run_bench: false
+          - runner: windows-2022
+            os_label: windows
+            arch: bmi2
+            target: bmi2
+            can_run_bench: true
+          - runner: windows-2022
+            os_label: windows
+            arch: avx2
+            target: avx2
+            can_run_bench: true
+          - runner: windows-2022
+            os_label: windows
+            arch: popcnt
+            target: popcnt
+            can_run_bench: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Setup MSYS2 MinGW-w64 (Windows)
+        if: matrix.os_label == 'windows'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-make
+
+      - name: Resolve version & binary name
+        id: meta
+        shell: bash
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            RAW_TAG="${{ github.ref_name }}"
+          else
+            RAW_TAG="${{ inputs.tag || 'v1.0' }}"
+          fi
+          VER="${RAW_TAG#v}"
+          EXT=""
+          if [[ "${{ matrix.os_label }}" == "windows" ]]; then
+            EXT=".exe"
+          fi
+          echo "tag=${RAW_TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "bin_name=tulpar-${VER}-${{ matrix.os_label }}-x86_64-${{ matrix.arch }}${EXT}" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch and verify NNUE network (SHA-256)
+        shell: bash
+        run: |
+          URL="${{ inputs.nnue_url }}"
+          if [[ -z "$URL" ]]; then
+            URL="https://github.com/${{ github.repository }}/releases/download/nnue-v1.0/${{ env.EVALFILE }}"
+          fi
+          python3 scripts/fetch_net.py --file "${{ env.EVALFILE }}" --sha256 "${{ env.NNUE_SHA256 }}" --url "$URL" || \
+          python scripts/fetch_net.py --file "${{ env.EVALFILE }}" --sha256 "${{ env.NNUE_SHA256 }}" --url "$URL"
+
+      - name: Build Linux binary
+        if: matrix.os_label == 'linux'
+        run: |
+          make CXX=g++ EVALFILE="${{ env.EVALFILE }}" EMBED=1 "${{ matrix.target }}"
+          mv "tulpar-${{ matrix.target }}" "${{ steps.meta.outputs.bin_name }}"
+          chmod +x "${{ steps.meta.outputs.bin_name }}"
+          sha256sum "${{ steps.meta.outputs.bin_name }}" > "${{ steps.meta.outputs.bin_name }}.sha256"
+
+      - name: Build Windows binary
+        if: matrix.os_label == 'windows'
+        shell: msys2 {0}
+        run: |
+          make CXX=g++ EVALFILE="${{ env.EVALFILE }}" EMBED=1 "${{ matrix.target }}"
+          mv "tulpar-${{ matrix.target }}.exe" "${{ steps.meta.outputs.bin_name }}"
+          sha256sum "${{ steps.meta.outputs.bin_name }}" > "${{ steps.meta.outputs.bin_name }}.sha256"
+
+      - name: Verify standalone embedded-NNUE bench (Linux)
+        if: matrix.os_label == 'linux' && matrix.can_run_bench
+        run: |
+          mkdir -p /tmp/tulpar_isolated
+          cp "${{ steps.meta.outputs.bin_name }}" /tmp/tulpar_isolated/
+          cd /tmp/tulpar_isolated
+          OUT=$(./"${{ steps.meta.outputs.bin_name }}" bench)
+          echo "$OUT"
+          echo "$OUT" | grep -q "${{ env.BENCH_NODES }} nodes"
+
+      - name: Verify standalone embedded-NNUE bench (Windows)
+        if: matrix.os_label == 'windows' && matrix.can_run_bench
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "$env:TEMP\tulpar_isolated" | Out-Null
+          Copy-Item "${{ steps.meta.outputs.bin_name }}" "$env:TEMP\tulpar_isolated\"
+          Push-Location "$env:TEMP\tulpar_isolated"
+          $out = & ".\${{ steps.meta.outputs.bin_name }}" bench
+          $out | Write-Host
+          if (($out -join "`n") -notmatch "${{ env.BENCH_NODES }} nodes") { throw "Bench parity mismatch!" }
+          Pop-Location
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.bin_name }}
+          path: |
+            ${{ steps.meta.outputs.bin_name }}
+            ${{ steps.meta.outputs.bin_name }}.sha256
+
+  publish:
+    name: Create GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Resolve tag
+        id: rel
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ inputs.tag || 'v1.0' }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate combined SHA256SUMS.txt
+        run: |
+          cd dist
+          cat *.sha256 | sort -k2 > SHA256SUMS.txt
+          rm -f *.sha256
+          ls -lh
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.rel.outputs.tag }}
+          generate_release_notes: true
+          files: dist/*
