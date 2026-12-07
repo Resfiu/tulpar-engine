@@ -28,6 +28,9 @@ else
 endif
 
 CXXFLAGS_BASE = -O3 -std=c++17 -DNDEBUG -fno-exceptions -Wall -Wextra -Wno-unused-parameter
+ifeq ($(WERROR),1)
+	CXXFLAGS_BASE += -Werror
+endif
 ifeq ($(EMBED),1)
 	CXXFLAGS_BASE += -DTULPAR_EMBED_NNUE -DTULPAR_EVALFILE=$(EVALFILE)
 	NET_DEP = net

@@ -1898,6 +1898,11 @@ int search_timed(
     for (int i = 0; i < num_moves; ++i) if (out_scores_cp[i] > out_scores_cp[best_i]) best_i = i;
 
     Move best_pv0 = legal_moves[best_i];
+    if (ctrl && ctrl->emit_uci_info && best_w != WORKERS[0] && best_w->completed_depth > 0 &&
+        best_w->root_pv_len > 0 && best_w->root_pv[0] == best_pv0 && WORKERS[0]->root_pv_move != best_pv0) {
+        emit_uci_depth_info(best_w, best_w->completed_depth, best_w->best_raw_score,
+                            best_w->root_pv, best_w->root_pv_len, main_ctrl);
+    }
     Move best_pv1 = (best_w->root_pv_move == best_pv0) ? best_w->root_ponder_move : 0;
     bool best_imm_draw = false;
     if (best_pv0) {
