@@ -12,22 +12,21 @@
 
 ## Estimated Strength (10+0.1 STC Gauntlet Anchored to CCRL Reference Engines)
 
-Calibrated locally with **Ordo 1.0** (`-Q -D -W -s 1000 -m`, fixed anchors) over 240 games per configuration (`10+0.1` short time control, 1 thread, 64 MB hash, `UHO_Lichess_4852_v1.epd`, `-repeat`, **0 time forfeits, 0 illegal moves**) against four official CCRL anchor engines (`Weiss 2.0`, `Berserk 8.5.1`, `Caissa 1.14.1`, `Obsidian 13.0`):
+Calibrated locally on the `Tulpar 1.0` (`avxvnni`, embedded Gen-3 NNUE) binary with **Ordo 1.0** (`-Q -D -W -s 1000 -m`, fixed anchors) over 240 games (`10+0.1` short time control, 1 thread, 64 MB hash, `AdaptiveMode=false`, `UHO_Lichess_4852_v1.epd`, `-repeat`, **0 Tulpar time forfeits, 0 crashes, 0 illegal moves**) against four official CCRL anchor engines (`Weiss 2.0`, `Berserk 8.5.1`, `Caissa 1.14.1`, `Obsidian 13.0`):
 
-| Configuration | Score (240g) | Ordo (CCRL Blitz Anchors) | Ordo (CCRL 40/15 Anchors) | Time Forfeits |
+| Configuration | Score (240g) | Ordo (CCRL Blitz Anchors) | Ordo (CCRL 40/15 Anchors) | Tulpar Forfeits |
 |---|---:|---:|---:|---:|
-| **Tulpar 1.0 (`AdaptiveMode=false`, default)** | `90.5 / 240 (37.7%)` | **`3465.7 ± 39.7`** | **`3373.4 ± 39.4`** | **`0`** |
-| Tulpar 1.0 (`AdaptiveMode=true`) | `92.5 / 240 (38.5%)` | `3473.7 ± 37.9` | `3380.1 ± 37.8` | `0` |
+| **Tulpar 1.0 (`AdaptiveMode=false`, default)** | `86.0 / 240 (35.8%)` | **`3451.6 ± 44.9`** | **`3359.7 ± 44.4`** | **`0`** |
 
-> *Note:* The reference gauntlet above was played at `10s+0.1s` STC (not official CCRL `2m+1s` / `40/15` time controls), using CCRL ratings of the four anchor engines solely to set the Ordo scale.
+> *Note:* The reference gauntlet above was played at `10s+0.1s` STC (not official CCRL `2m+1s` / `40/15` time controls), using CCRL ratings of the four anchor engines solely to set the Ordo scale. Across all 240 games, Tulpar 1.0 had `0` time forfeits, crashes, or illegal moves (`Berserk 8.5.1` recorded `1` timeout and `4` crashes during its 60-game match).
 
-### Per-Opponent Breakdown (`AdaptiveMode=true`, 60 games each at `10+0.1`)
+### Per-Opponent Breakdown (`AdaptiveMode=false`, 60 games each at `10+0.1`)
 | Opponent | CCRL Blitz Anchor | Score | W / D / L |
 |---|---:|---:|---:|
-| **Weiss 2.0** | `3319` | `42.5 / 60 (70.8%)` | `+33 =19 -8` |
-| **Berserk 8.5.1** | `3576` | `22.5 / 60 (37.5%)` | `+13 =19 -28` |
-| **Caissa 1.14.1** | `3646` | `18.5 / 60 (30.8%)` | `+5 =27 -28` |
-| **Obsidian 13.0** | `3718` | `9.0 / 60 (15.0%)` | `+0 =18 -42` |
+| **Weiss 2.0** | `3319` | `45.0 / 60 (75.0%)` | `+41 =8 -11` |
+| **Berserk 8.5.1** | `3576` | `20.5 / 60 (34.2%)` | `+13 =15 -32` |
+| **Caissa 1.14.1** | `3646` | `13.5 / 60 (22.5%)` | `+6 =15 -39` |
+| **Obsidian 13.0** | `3718` | `7.0 / 60 (11.7%)` | `+0 =14 -46` |
 
 ---
 

@@ -30,14 +30,13 @@ I am pleased to announce the first public release of **Tulpar 1.0**, an original
   - **Neutral Default (`AdaptiveMode=false`):** Standard tournament evaluation by default (`AdaptiveMode`, `SurvivalMode`, `PredatorMode`, and `LossPenaltyK` available as optional UCI options).
 
 ### Estimated Strength (10+0.1 STC Reference Gauntlet)
-Tested locally with `fastchess` + **Ordo 1.0** (anchored to four CCRL reference engines, `10+0.1` STC, 1 thread, 64 MB hash, `UHO_Lichess_4852_v1.epd`, `-repeat`, **0 time forfeits, 0 illegal moves**):
+Tested locally on the release `Tulpar 1.0` (`avxvnni`, embedded NNUE) binary with `fastchess` + **Ordo 1.0** (anchored to four CCRL reference engines, `10+0.1` STC, 1 thread, 64 MB hash, `AdaptiveMode=false`, `UHO_Lichess_4852_v1.epd`, `-repeat`, **0 Tulpar time forfeits, 0 crashes, 0 illegal moves**; `Berserk 8.5.1` recorded 1 timeout and 4 crashes in its 60-game match):
 
-- **Tulpar 1.0 (`AdaptiveMode=false`, default):** `90.5 / 240 (37.7%)` → **`3465.7 ± 39.7` Ordo (CCRL Blitz anchors)** / **`3373.4 ± 39.4` Ordo (CCRL 40/15 anchors)**
-- **Tulpar 1.0 (`AdaptiveMode=true`):** `92.5 / 240 (38.5%)` → **`3473.7 ± 37.9` Ordo (CCRL Blitz anchors)** / **`3380.1 ± 37.8` Ordo (CCRL 40/15 anchors)**
-  - vs Weiss 2.0 (`3319`): `42.5 / 60 (70.8%)` (`+33 =19 -8`)
-  - vs Berserk 8.5.1 (`3576`): `22.5 / 60 (37.5%)` (`+13 =19 -28`)
-  - vs Caissa 1.14.1 (`3646`): `18.5 / 60 (30.8%)` (`+5 =27 -28`)
-  - vs Obsidian 13.0 (`3718`): `9.0 / 60 (15.0%)` (`+0 =18 -42`)
+- **Tulpar 1.0 (`AdaptiveMode=false`, default):** `86.0 / 240 (35.8%)` → **`3451.6 ± 44.9` Ordo (CCRL Blitz anchors)** / **`3359.7 ± 44.4` Ordo (CCRL 40/15 anchors)**
+  - vs Weiss 2.0 (`3319`): `45.0 / 60 (75.0%)` (`+41 =8 -11`)
+  - vs Berserk 8.5.1 (`3576`): `20.5 / 60 (34.2%)` (`+13 =15 -32`)
+  - vs Caissa 1.14.1 (`3646`): `13.5 / 60 (22.5%)` (`+6 =15 -39`)
+  - vs Obsidian 13.0 (`3718`): `7.0 / 60 (11.7%)` (`+0 =14 -46`)
 
 ### CCRL Readiness & Verification
 - **Defaults:** `Threads = 1` (`1..256`), `Hash = 32` (`1..4096`), `Ponder = false`, `Move Overhead = 20`, `AdaptiveMode = false`, `EvalFile = <embedded>`
